@@ -120,7 +120,11 @@ jobs:
           EOF
           
           # Count findings
-          VERIFIED_SECRETS=$(cat security-reports/trufflehog-raw.json | jq '[.[] | select(.Verified == true)] | length' 2>/dev/null || echo "0")
+          if [ -s "security-reports/trufflehog-raw.json" ]; then
+            VERIFIED_SECRETS=$(jq -s '[.[] | select(.Verified == true)] | length' security-reports/trufflehog-raw.json 2>/dev/null || echo "0")
+          else
+            VERIFIED_SECRETS=0
+          fi
           echo "- **Verified Secrets Found:** $VERIFIED_SECRETS" >> security-reports/secret-scan-report.md
           
           if [ "$VERIFIED_SECRETS" -gt 0 ]; then
@@ -252,7 +256,11 @@ jobs:
           echo "=========================="
           
           # Count issues by type
-          SECRETS=$(cat security-reports/trufflehog-raw.json 2>/dev/null | jq '[.[] | select(.Verified == true)] | length' 2>/dev/null || echo "0")
+          if [ -s "security-reports/trufflehog-raw.json" ]; then
+            SECRETS=$(jq -s '[.[] | select(.Verified == true)] | length' security-reports/trufflehog-raw.json 2>/dev/null || echo "0")
+          else
+            SECRETS=0
+          fi
           
           if [ -f "security-reports/dart-analysis.log" ]; then
             if grep -q "No issues found!" security-reports/dart-analysis.log; then

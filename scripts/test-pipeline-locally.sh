@@ -156,7 +156,11 @@ if command -v docker &> /dev/null; then
 EOF
     
     if command -v jq &> /dev/null && [ -f "security-reports/trufflehog-raw.json" ]; then
-        VERIFIED_SECRETS=$(cat security-reports/trufflehog-raw.json | jq '[.[] | select(.Verified == true)] | length' 2>/dev/null || echo "0")
+        if [ -s "security-reports/trufflehog-raw.json" ]; then
+            VERIFIED_SECRETS=$(jq -s '[.[] | select(.Verified == true)] | length' security-reports/trufflehog-raw.json 2>/dev/null || echo "0")
+        else
+            VERIFIED_SECRETS=0
+        fi
         echo "- **Verified Secrets Found:** $VERIFIED_SECRETS" >> security-reports/secret-scan-report.md
         
         if [ "$VERIFIED_SECRETS" -gt 0 ]; then
@@ -211,7 +215,11 @@ EOF
 TOTAL_ISSUES=0
 
 if [ -f "security-reports/trufflehog-raw.json" ] && command -v jq &> /dev/null; then
-    SECRETS=$(cat security-reports/trufflehog-raw.json | jq '[.[] | select(.Verified == true)] | length' 2>/dev/null || echo "0")
+    if [ -s "security-reports/trufflehog-raw.json" ]; then
+        SECRETS=$(jq -s '[.[] | select(.Verified == true)] | length' security-reports/trufflehog-raw.json 2>/dev/null || echo "0")
+    else
+        SECRETS=0
+    fi
     TOTAL_ISSUES=$((TOTAL_ISSUES + SECRETS))
     echo "- 🔐 Verified Secrets: $SECRETS" >> security-reports/LOCAL_SECURITY_REPORT.md
 fi
